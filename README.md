@@ -288,11 +288,3 @@ Open your browser to `http://localhost:3000`.
 
 ---
 
-## Interview Talking Points
-
-*If you are interviewing me about Cognis, ask me about:*
-- How I handled **asynchronous pipeline execution** and mitigated event-loop blocking during ML training.
-- Why **LangGraph state management** was superior to standard linear pipelines for this use case.
-- The **SSE architecture** and how the frontend recovers from connection drops.
-- How I designed the **frontend/backend contract** for the complex, nested JSON artifacts.
-- The graceful degradation of the pipeline (e.g., using `partial_success` if the LLM API rate-limits, ensuring the trained ML model is still saved).
