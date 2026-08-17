@@ -1,134 +1,81 @@
-<div align="center">
-  <img src="https://via.placeholder.com/1200x400/09090b/3b82f6?text=Cognis+|+Autonomous+Data+Science+OS" alt="Cognis Architecture" />
-  
-  <h3>An Autonomous AI Manager that profiles data, detects leakage, trains models, explains predictions, and writes executive strategy reports.</h3>
+# Cognis 🧠 - Autonomous AI Data Scientist
 
-  <p>
-    <a href="#-project-overview">Overview</a> •
-    <a href="#-why-cognis-exists">Why It Exists</a> •
-    <a href="#-key-features">Features</a> •
-    <a href="#-tech-stack">Tech Stack</a> •
-    <a href="#-system-workflow">Workflow</a> •
-    <a href="#-installation--local-setup">Installation</a>
-  </p>
-</div>
+Cognis is an advanced, autonomous AI-driven platform that acts as your personal Principal Data Scientist. It takes raw CSV datasets and automatically profiles, cleans, engineers features, trains models, evaluates metrics, and provides executive-level business insights—all orchestrated by an intelligent multi-agent AI system.
 
----
+![Cognis Dashboard](frontend/screenshot_realistic.png)
 
-## 🚀 Project Overview
+## 🚀 Key Features
 
-Cognis transcends traditional AutoML by acting as a **Senior AI Data Scientist**. Powered by a LangGraph orchestration engine, FastAPI streaming, and a Next.js 15 UI, Cognis automates the entire end-to-end machine learning lifecycle. It doesn't just return a model; it provides an LLM-driven strategic consultation, data leakage security sweeps, and interactive SHAP explainability.
+*   **Autonomous Pipeline:** Upload a dataset and let the AI handle the entire machine learning lifecycle from data ingestion to executive reporting.
+*   **Intelligent Data Profiling:** Automatically detects data types, missing values, class imbalance, and cardinality.
+*   **Leakage Detection:** Advanced statistical checks to identify and prevent target leakage before model training.
+*   **Automated Feature Engineering:** Generates domain-specific features, handles missing values, applies scaling, and encodes categorical variables.
+*   **Model Leaderboard:** Trains multiple models (XGBoost, LightGBM, Random Forest, Logistic Regression) and ranks them to select the best performer.
+*   **Explainability (SHAP):** Generates global feature importance and positive/negative predictive drivers to explain *how* the model makes decisions.
+*   **Executive Strategy Report:** Uses Gemini LLM to synthesize complex ML metrics into a business-friendly strategic report, highlighting ROI, risks, and actionable takeaways.
 
-Designed to be both highly scalable and visually stunning, Cognis bridges the gap between complex data science operations and intuitive user experiences.
+## 🏗️ Architecture
 
-## 💡 Why Cognis Exists
+Cognis uses a modern, decoupled architecture with a Python/FastAPI backend and a React/Next.js frontend. The core AI orchestration is built on **LangGraph**.
 
-The modern data science lifecycle is plagued by repetitive boilerplate: profiling datasets, writing basic training loops, and generating reports. Cognis was built to eliminate this friction. By delegating routine tabular data tasks to autonomous agents and elite gradient-boosting models (LightGBM/XGBoost), engineers and business leaders can focus entirely on strategic decision-making and deployment.
+### The Multi-Agent Workflow
+The backend utilizes LangGraph to create a state machine that routes data through specialized AI "nodes". Each node acts as an expert in a specific domain:
+1.  **Profiler Node:** Analyzes the raw dataset shape, types, and distributions.
+2.  **Leakage Node:** Checks for highly correlated features that might cause target leakage.
+3.  **Consultation Node (AI Manager):** Uses Gemini to review the profile and leakage reports, generating a strategic plan.
+4.  **Preprocessing & Feature Engineering Nodes:** Cleans data and generates new predictive features.
+5.  **Training Node:** Trains baseline models.
+6.  **Optimized Training Node:** Hyperparameter tunes the winning model architecture.
+7.  **Evaluation Node:** Calculates rigorous metrics (F1, AUC, Accuracy) across cross-validation folds.
+8.  **Explainer Node:** Uses SHAP to extract feature importance drivers.
+9.  **Executive Summary Node:** Synthesizes the entire pipeline into a final text report using Gemini.
 
-## 🏗 Architecture Diagram
+## 💻 Technology Stack
 
-```mermaid
-graph LR
-    User([User]) --> UI[Next.js 15 Frontend]
-    UI -- "REST / SSE" --> API[FastAPI Backend]
-    API --> Orchestrator[LangGraph Engine]
-    Orchestrator <--> LLM((Google Gemini))
-    Orchestrator <--> ML[LightGBM / XGBoost]
-    API <--> DB[(SQLite Async)]
-```
+### Backend
+*   **Language:** Python 3.12+
+*   **Web Framework:** FastAPI (Async API design)
+*   **Database:** SQLite with SQLAlchemy (Asyncio)
+*   **AI/Orchestration:** LangGraph, LangChain, Google Gemini API (`langchain-google-genai`)
+*   **Machine Learning:** Scikit-Learn, LightGBM, XGBoost, Polars, Pandas
+*   **Explainability:** SHAP
+*   **Package Management:** `uv`
 
-*For a deep dive into the system design, view the [Architecture Documentation](docs/architecture.md).*
+### Frontend
+*   **Framework:** Next.js 15 (React 19)
+*   **Styling:** Tailwind CSS + Vanilla CSS (`globals.css`)
+*   **Components:** shadcn/ui, Radix UI primitives, Lucide Icons
+*   **Data Fetching:** TanStack Query (React Query)
+*   **Charts:** Recharts
 
-## ✨ Key Features
+## 🛠️ Getting Started
 
-- **Autonomous Orchestration**: LangGraph DAG managing 7 discrete intelligent agents and ML nodes.
-- **Advanced Leakage Detection**: Automated engine detecting target contamination before training begins.
-- **Model Training & Evaluation**: Automated LightGBM and XGBoost training pipelines with intelligent task detection (Binary/Multi-class/Regression).
-- **Interactive Explainability**: SHAP (SHapley Additive exPlanations) visualizations bridging the gap between black-box models and human intuition.
-- **AI Manager Executive Summary**: Gemini LLM analyzing model performance and dataset risks to generate a C-suite ready strategic report.
-- **Real-Time SSE Streaming**: Seamless Server-Sent Events architecture pushing live execution states to the Next.js frontend without WebSocket overhead.
+### Prerequisites
+*   Node.js (v18+)
+*   Python (v3.12+)
+*   A Google Gemini API Key
 
-## 🛠 Tech Stack
+### Backend Setup
+1. Navigate to the backend directory: `cd backend`
+2. Set up the virtual environment: `uv venv`
+3. Activate the virtual environment: `.\.venv\Scripts\activate` (Windows) or `source .venv/bin/activate` (Mac/Linux)
+4. Install dependencies: `uv pip install -r pyproject.toml`
+5. Set your Gemini API key: Create a `.env` file and add `GOOGLE_API_KEY=your_key_here`
+6. Run the server: `uvicorn app.main:app --reload --port 8000`
 
-| Domain | Technologies |
-| :--- | :--- |
-| **Frontend** | Next.js 15 (App Router), React Query, Tailwind CSS v4, shadcn/ui, Recharts, Framer Motion |
-| **Backend API** | FastAPI, Uvicorn, Async SQLAlchemy, SQLite, Server-Sent Events (SSE) |
-| **ML Engine** | Polars, DuckDB, LightGBM, XGBoost, SHAP, Scikit-learn |
-| **AI Agents** | LangGraph, LangChain, Google Gemini Pro (2.5 Flash) |
+### Frontend Setup
+1. Navigate to the frontend directory: `cd frontend`
+2. Install dependencies: `npm install`
+3. Run the development server: `npm run dev`
+4. Open your browser and navigate to `http://localhost:3000`
 
-## ⚙️ System Workflow
+## 📊 Usage
+1. Open the web interface.
+2. Click **New Analysis**.
+3. Upload a CSV dataset (e.g., Titanic survival dataset, customer churn).
+4. Specify the target column you want to predict.
+5. Watch the real-time event stream as the autonomous agents process the data.
+6. Explore the results dashboard (Overview, Explainability, Executive Report).
 
-1. **Dataset Upload**: User uploads a CSV and defines the target column.
-2. **Profiling**: System extracts descriptive statistics and cardinality.
-3. **Leakage Scan**: Identifies highly correlated features that might cheat the model.
-4. **AI Strategy**: Gemini analyzes the profile and formulates a robust preprocessing plan.
-5. **Model Race**: LightGBM and XGBoost are trained simultaneously on the data.
-6. **Explainability**: SHAP mathematically reverse-engineers the winning model to determine feature importance.
-7. **Executive Brief**: Gemini writes a final plain-English report explaining the results.
-
-## ⚡ Installation & Local Setup
-
-### 1. Clone the Repository
-```bash
-git clone https://github.com/SwathiG07/COGNIS.git
-cd COGNIS
-```
-
-### 2. Backend Setup
-```bash
-cd backend
-# Create and activate a virtual environment (using uv or standard venv)
-python -m venv .venv
-# Activate:
-#   Windows: .venv\Scripts\activate
-#   Mac/Linux: source .venv/bin/activate
-
-# Install dependencies
-pip install -e .
-
-# Set up environment variables
-cp ../.env.example .env
-# Edit .env and add your GOOGLE_API_KEY
-
-# Start FastAPI server
-uv run uvicorn app.main:app --reload --port 8000
-```
-
-### 3. Frontend Setup
-```bash
-cd frontend
-npm install
-npm run dev
-```
-Navigate to `http://localhost:3000` to launch the Cognis OS.
-
-## 📸 Screenshots
-
-1. **The Live Pipeline**: Glowing timeline and live LLM terminal streaming execution states.
-2. **The AI Consultation**: Dataset health scores and identified leakage risks.
-3. **The Model Leaderboard**: Raw performance metrics across candidate models.
-4. **SHAP Feature Importance**: What drives the model's decisions.
-5. **The Executive Report**: LLM-synthesized business drivers and recommendations.
-
-*(Note: Add screenshot images here prior to sharing portfolio)*
-
-## 🌐 API Overview
-
-Cognis exposes a clean, RESTful API under `/api/v1`:
-- `POST /projects` - Initialize a new workspace
-- `POST /datasets/upload` - Upload and parse CSV data
-- `POST /pipelines` - Trigger the asynchronous LangGraph execution
-- `GET /pipelines/{id}/stream` - Subscribe to the SSE event stream
-- `GET /pipelines/{id}/results` - Fetch aggregated training and SHAP artifacts
-
-Check `http://localhost:8000/docs` while the backend is running for full Swagger documentation.
-
-## 🗺 Future Roadmap
-- [ ] Integration with MLflow for long-term experiment tracking.
-- [ ] Automated Feature Engineering (Deep Feature Synthesis).
-- [ ] Support for Unsupervised Learning and Anomaly Detection.
-- [ ] Exportable API endpoints for the winning models.
-
-## 📄 License
-This project is licensed under the MIT License - see the LICENSE file for details.
+## 🔒 License
+This project is proprietary and confidential.
