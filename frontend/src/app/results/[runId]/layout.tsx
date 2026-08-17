@@ -16,7 +16,7 @@ export default function ResultsLayout({ children }: { children: React.ReactNode 
     queryFn: () => apiClient.get<any>(`/pipelines/${runId}`),
   });
 
-  const isRunning = pipelineState && pipelineState.status !== "completed" && pipelineState.status !== "failed";
+  const isRunning = pipelineState && pipelineState.status !== "completed" && pipelineState.status !== "failed" && pipelineState.status !== "partial_success";
 
   const navItems = [
     { name: "Overview", path: `/results/${runId}/overview`, icon: LayoutDashboard },

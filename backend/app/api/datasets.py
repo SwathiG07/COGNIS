@@ -1,6 +1,7 @@
 import os
 import uuid
 import shutil
+import hashlib
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form
@@ -59,12 +60,20 @@ async def upload_dataset(
     # Detect leakage without blocking event loop
     leakage = await run_in_threadpool(detect_leakage, str(file_path), target_column)
         
+    # Compute hash
+    sha256_hash = hashlib.sha256()
+    with open(file_path, "rb") as f:
+        for byte_block in iter(lambda: f.read(4096), b""):
+            sha256_hash.update(byte_block)
+    dataset_hash = sha256_hash.hexdigest()
+        
     # Save to database
     db_dataset = Dataset(
         id=dataset_id,
         project_id=project_id,
         filename=filename,
         file_path=str(file_path),
+        dataset_hash=dataset_hash,
         row_count=profile.get("row_count"),
         column_count=profile.get("column_count"),
         profile_json=profile,
@@ -77,6 +86,7 @@ async def upload_dataset(
     return {
         "id": db_dataset.id,
         "filename": db_dataset.filename,
+        "dataset_hash": db_dataset.dataset_hash,
         "row_count": db_dataset.row_count,
         "column_count": db_dataset.column_count,
         "leakage_risk_level": leakage.get("risk_level") if "error" not in leakage else "Error"
@@ -92,5 +102,25 @@ async def get_dataset(dataset_id: str, db: AsyncSession = Depends(get_db)):
     return {
         "id": dataset.id,
         "filename": dataset.filename,
+        "dataset_hash": dataset.dataset_hash,
         "profile": dataset.profile_json
     }
+
+from fastapi.responses import FileResponse
+
+@router.get("/datasets/{dataset_id}/download-ready")
+async def download_ready_dataset(dataset_id: str, db: AsyncSession = Depends(get_db)):
+    result = await db.execute(select(Dataset).where(Dataset.id == dataset_id))
+    dataset = result.scalar_one_or_none()
+    if not dataset:
+        raise HTTPException(status_code=404, detail="Dataset not found")
+        
+    # The training-ready path is derived from the original file_path
+    original_path = dataset.file_path
+    ready_path = original_path.replace(".csv", "_ready.csv").replace(".parquet", "_ready.csv")
+    
+    if not os.path.exists(ready_path):
+        raise HTTPException(status_code=404, detail="Training-ready dataset not found. Has the pipeline completed preprocessing?")
+        
+    filename = f"{dataset.filename.rsplit('.', 1)[0]}_ready.csv"
+    return FileResponse(path=ready_path, filename=filename, media_type="text/csv")

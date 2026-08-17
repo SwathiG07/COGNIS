@@ -3,10 +3,10 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { CheckCircle2, Circle, Loader2, Sparkles, Terminal } from "lucide-react";
+import { CheckCircle2, Circle, Loader2, Sparkles, Terminal, XCircle } from "lucide-react";
 import { useParams } from "next/navigation";
 
-type NodeStatus = "pending" | "running" | "completed" | "failed";
+type NodeStatus = "pending" | "running" | "completed" | "failed" | "partial_success";
 
 interface TimelineNode {
   id: string;
@@ -112,6 +112,15 @@ export default function PipelinePage() {
           }, 2000);
           break;
 
+        case "PIPELINE_PARTIAL_SUCCESS":
+          updateNode("SUMMARY", "partial_success");
+          addCommentary("Pipeline completed with warnings (some reports unavailable). Redirecting...");
+          sse.close();
+          setTimeout(() => {
+            router.push(`/results/${runId}/overview`);
+          }, 2000);
+          break;
+
         case "PIPELINE_FAILED":
           addCommentary("CRITICAL ERROR: Pipeline failed. Check logs.");
           sse.close();
@@ -147,41 +156,38 @@ export default function PipelinePage() {
                 {/* Connecting Line */}
                 {idx !== timeline.length - 1 && (
                   <div className={`absolute top-8 left-[11px] w-[2px] h-8 -z-10 transition-colors duration-500 ${
-                    node.status === "completed" ? "bg-blue-500/50" : "bg-zinc-800"
+                    node.status === "completed" || node.status === "partial_success" ? "bg-blue-500/50" : "bg-zinc-800"
                   }`} />
                 )}
 
                 {/* Icon */}
-                <div className="relative bg-[#09090b] z-10">
-                  {node.status === "completed" && (
-                    <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }}>
-                      <CheckCircle2 className="w-6 h-6 text-blue-500" />
-                    </motion.div>
+                <div className={`w-6 h-6 rounded-full ${
+                  node.status === "completed" || node.status === "partial_success" ? "bg-blue-500/50" : "bg-zinc-800"
+                } relative z-10 flex items-center justify-center border border-zinc-800 transition-colors duration-300`}>
+                  {(node.status === "completed" || node.status === "partial_success") && (
+                    <CheckCircle2 className="w-5 h-5 text-blue-400" />
                   )}
                   {node.status === "running" && (
-                    <motion.div
-                      animate={{ rotate: 360 }}
-                      transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
-                    >
-                      <Loader2 className="w-6 h-6 text-blue-400" />
-                    </motion.div>
+                    <div className="w-5 h-5 rounded-full border-2 border-blue-400 border-t-transparent animate-spin" />
                   )}
                   {node.status === "pending" && (
-                    <Circle className="w-6 h-6 text-zinc-700" />
+                    <div className="w-2 h-2 rounded-full bg-zinc-600" />
                   )}
                   {node.status === "failed" && (
-                    <Circle className="w-6 h-6 text-red-500 fill-red-500/20" />
+                    <XCircle className="w-5 h-5 text-red-400" />
                   )}
                 </div>
 
                 {/* Label */}
-                <span className={`text-sm font-medium transition-colors duration-300 ${
-                  node.status === "completed" ? "text-zinc-200" :
+                <div className="ml-4">
+                  <h3 className={`text-sm font-medium transition-colors duration-300 ${
+                  node.status === "completed" || node.status === "partial_success" ? "text-zinc-200" :
                   node.status === "running" ? "text-blue-400" :
                   "text-zinc-600"
                 }`}>
                   {node.label}
-                </span>
+                </h3>
+                </div>
               </div>
             ))}
           </div>

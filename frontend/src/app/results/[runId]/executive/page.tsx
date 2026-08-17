@@ -61,12 +61,12 @@ export default function ExecutiveReportPage() {
         </h2>
         <p className="text-zinc-300 leading-relaxed text-lg">{data.project_overview}</p>
         <div className="mt-6 pt-6 border-t border-zinc-800/50">
-          <h3 className="text-sm font-medium text-zinc-500 uppercase tracking-wider mb-2">Dataset Assessment</h3>
-          <p className="text-zinc-300">{data.dataset_assessment}</p>
+          <h3 className="text-sm font-medium text-zinc-500 uppercase tracking-wider mb-2">Data Quality & Preprocessing</h3>
+          <p className="text-zinc-300">{data.data_quality_and_preprocessing}</p>
         </div>
         <div className="mt-6 pt-6 border-t border-zinc-800/50">
-          <h3 className="text-sm font-medium text-zinc-500 uppercase tracking-wider mb-2">Model Performance</h3>
-          <p className="text-zinc-300">{data.model_performance_summary}</p>
+          <h3 className="text-sm font-medium text-zinc-500 uppercase tracking-wider mb-2">Model Performance & ROI</h3>
+          <p className="text-zinc-300">{data.model_performance_roi}</p>
         </div>
       </div>
 
@@ -108,10 +108,10 @@ export default function ExecutiveReportPage() {
           <div className="bg-zinc-900/20 border border-zinc-800 rounded-2xl p-8 backdrop-blur-xl">
             <h2 className="text-lg font-semibold mb-4 text-zinc-100 flex items-center gap-2">
               <Lightbulb className="w-5 h-5 text-blue-400" />
-              Strategic Recommendations
+              Key Business Drivers
             </h2>
             <ul className="space-y-3">
-              {data.recommendations?.map((rec: string, i: number) => (
+              {data.key_business_drivers?.map((rec: string, i: number) => (
                 <li key={i} className="flex items-start gap-2 text-zinc-300 text-sm">
                   <span className="w-1.5 h-1.5 rounded-full bg-blue-500 mt-1.5 shrink-0" />
                   <span className="leading-relaxed">{rec}</span>

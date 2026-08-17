@@ -67,7 +67,7 @@ export default function OverviewPage() {
           </div>
           <div className="text-4xl font-bold text-white">{topModel?.model_name || 'Processing...'}</div>
           <p className="text-sm text-blue-400/80 mt-2">
-            Expected Perf: {topModel ? Number(topModel.primary_metric_value).toFixed(4) : '...'}
+            Expected Perf: {topModel ? (Number(topModel.metrics?.f1 ?? topModel.metrics?.accuracy).toFixed(4) || '—') : '...'}
           </p>
         </div>
       </div>
@@ -88,13 +88,13 @@ export default function OverviewPage() {
           <div className="space-y-6">
             <div>
               <h4 className="text-sm font-medium text-zinc-500 uppercase tracking-wider mb-2">Dataset Quality</h4>
-              <p className="text-lg text-zinc-200">{data?.dataset_assessment || "Strong"}</p>
+              <p className="text-lg text-zinc-200">{data?.summary || data?.dataset_assessment || "Strong"}</p>
             </div>
             
             <div>
               <h4 className="text-sm font-medium text-zinc-500 uppercase tracking-wider mb-2">Main Risks</h4>
               <ul className="space-y-2">
-                {(data?.identified_risks ?? []).map((risk: string, i: number) => (
+                {(data?.potential_risks ?? data?.identified_risks ?? []).map((risk: string, i: number) => (
                   <li key={i} className="flex items-start gap-2 text-zinc-300">
                     <ShieldAlert className="w-4 h-4 text-amber-500 mt-1 shrink-0" />
                     <span>{risk}</span>
@@ -108,7 +108,7 @@ export default function OverviewPage() {
             <div>
               <h4 className="text-sm font-medium text-zinc-500 uppercase tracking-wider mb-2">Recommendations</h4>
               <ul className="space-y-2">
-                {(data?.recommended_actions ?? []).map((rec: string, i: number) => (
+                {(data?.recommendations ?? data?.recommended_actions ?? []).map((rec: string, i: number) => (
                   <li key={i} className="flex items-start gap-2 text-zinc-300">
                     <span className="w-1.5 h-1.5 rounded-full bg-blue-500 mt-2 shrink-0" />
                     <span>{rec}</span>
@@ -141,7 +141,7 @@ export default function OverviewPage() {
                       {idx === 0 ? <span className="flex items-center gap-1 text-blue-400 font-medium"><Award className="w-4 h-4"/> 1</span> : idx + 1}
                     </td>
                     <td className="py-4 px-6 text-sm font-medium text-zinc-200">{model.model_name}</td>
-                    <td className="py-4 px-6 text-sm font-mono text-zinc-300">{Number(model.primary_metric_value).toFixed(4)}</td>
+                    <td className="py-4 px-6 text-sm font-mono text-zinc-300">{model.metrics?.f1 ? Number(model.metrics.f1).toFixed(4) : model.metrics?.accuracy ? Number(model.metrics.accuracy).toFixed(4) : '—'}</td>
                     <td className="py-4 px-6 text-sm text-zinc-500">{Number(model.training_time_seconds).toFixed(2)}s</td>
                   </tr>
                 ))}

@@ -11,7 +11,7 @@ async def profiler_node(state: CognisState) -> CognisState:
     print(f"--- PROFILER NODE: Profiling {state['dataset_path']} ---")
     
     try:
-        profile = await run_in_threadpool(profile_dataset, state["dataset_path"])
+        profile = await run_in_threadpool(profile_dataset, state["dataset_path"], state["target_column"])
         
         if "error" in profile:
             state["errors"].append(profile["error"])

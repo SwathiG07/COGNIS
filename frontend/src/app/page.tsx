@@ -31,8 +31,6 @@ export default function LandingPage() {
       });
       const projectId = projectData.id;
 
-      toast.loading("Uploading dataset for profiling...", { id: toastId });
-
       // 2. Upload Dataset
       const formData = new FormData();
       formData.append("file", file);
@@ -40,8 +38,6 @@ export default function LandingPage() {
 
       const datasetData = await apiClient.post<any>(`/projects/${projectId}/datasets`, formData, true);
       const datasetId = datasetData.id;
-
-      toast.loading("Delegating to AI Manager...", { id: toastId });
 
       // 3. Start Pipeline
       const pipelineData = await apiClient.post<any>(`/pipelines/${projectId}/consult`, { 

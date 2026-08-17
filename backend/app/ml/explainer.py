@@ -30,13 +30,13 @@ class Explainer:
         """
         try:
             # Prepare data
-            # Use same simple preprocessing as TrainerService for MVP
+            # Data is already perfectly preprocessed (Baseline or Optimized dataset)
             df_clean = df.filter(pl.col(target_col).is_not_null())
-            numeric_cols = [col for col, dtype in df_clean.schema.items() if dtype in pl.NUMERIC_DTYPES and col != target_col]
+            df_pd = df_clean.to_pandas()
             
-            X = df_clean.select(numeric_cols).to_pandas()
-            y = df_clean[target_col].to_pandas()
-            X = X.fillna(X.mean())
+            X = df_pd.drop(columns=[target_col])
+            y = df_pd[target_col]
+            numeric_cols = X.columns.tolist()
             
             # Use a sample for SHAP if dataset is large
             if len(X) > 1000:

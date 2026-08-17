@@ -36,11 +36,15 @@ async def explainer_node(state: CognisState) -> CognisState:
             raise ValueError("Best model has no registry path.")
             
         # load_model uses disk IO, better in threadpool too but it's small.
-        model = await run_in_threadpool(ModelRegistry.load_model, registry_path)
+        model, _ = await run_in_threadpool(ModelRegistry.load_model, registry_path)
+        
+        # Route the correct dataset to the explainer
+        is_optimized = "Optimized" in best_model_meta["model_name"]
+        dataset_path = state["optimized_ready_path"] if is_optimized else state["training_ready_path"]
         
         report = await run_in_threadpool(
             _sync_read_and_explain,
-            state["dataset_path"],
+            dataset_path,
             model,
             state["target_column"],
             state["task_type"]
@@ -58,6 +62,8 @@ async def explainer_node(state: CognisState) -> CognisState:
             
     except Exception as e:
         state["errors"].append(f"Explainer error: {str(e)}")
-        # Non-fatal error
+        # Non-fatal error, downgrade status to partial_success if it was completed
+        if state.get("pipeline_status") == "completed":
+            state["pipeline_status"] = "partial_success"
         
     return state

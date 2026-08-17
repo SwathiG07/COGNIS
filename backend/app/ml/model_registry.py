@@ -35,8 +35,8 @@ class ModelRegistry:
         return f"v{next_v}"
 
     @staticmethod
-    def save_model(model: Any, metadata: ModelRegistryMetadata) -> str:
-        """Saves a model and its metadata to the local registry."""
+    def save_model(model: Any, metadata: ModelRegistryMetadata, preprocessor: Any = None) -> str:
+        """Saves a model, metadata, and optional preprocessor to the local registry."""
         project_dir = ModelRegistry._get_project_dir(metadata.project_id)
         
         version_dir = project_dir / f"{metadata.model_name}_{metadata.version}"
@@ -46,6 +46,11 @@ class ModelRegistry:
         model_path = version_dir / "model.joblib"
         joblib.dump(model, str(model_path))
         
+        # Save preprocessor artifact
+        if preprocessor is not None:
+            prep_path = version_dir / "preprocessor.joblib"
+            joblib.dump(preprocessor, str(prep_path))
+        
         # Save metadata
         metadata_path = version_dir / "metadata.json"
         with metadata_path.open("w") as f:
@@ -54,9 +59,16 @@ class ModelRegistry:
         return str(version_dir)
 
     @staticmethod
-    def load_model(registry_path: str) -> Any:
-        """Loads a model from a specific registry path."""
+    def load_model(registry_path: str) -> tuple[Any, Any]:
+        """Loads a model and its preprocessor from a specific registry path."""
         model_path = Path(registry_path) / "model.joblib"
         if not model_path.exists():
             raise FileNotFoundError(f"Model not found at {model_path}")
-        return joblib.load(str(model_path))
+        model = joblib.load(str(model_path))
+        
+        prep_path = Path(registry_path) / "preprocessor.joblib"
+        preprocessor = None
+        if prep_path.exists():
+            preprocessor = joblib.load(str(prep_path))
+            
+        return model, preprocessor

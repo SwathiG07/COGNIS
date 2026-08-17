@@ -16,12 +16,12 @@ class ConsultRequest(BaseModel):
     dataset_id: str
     target_column: str
 
-async def execute_consultation_pipeline(run_id: str, project_id: str, dataset_id: str, dataset_path: str, target_column: str, db: AsyncSession):
+async def execute_consultation_pipeline(run_id: str, project_id: str, dataset_id: str, dataset_path: str, dataset_hash: str, target_column: str, db: AsyncSession):
     """
     Background task to run the LangGraph pipeline up to Consultation.
     """
     # 1. Create State
-    initial_state = create_initial_state(project_id, dataset_id, dataset_path, target_column)
+    initial_state = create_initial_state(project_id, dataset_id, dataset_path, dataset_hash, target_column)
     
     # 2. Add Run Event for Start
     db.add(RunEvent(run_id=run_id, event_type="PIPELINE_STARTED"))
@@ -39,11 +39,16 @@ async def execute_consultation_pipeline(run_id: str, project_id: str, dataset_id
         dataset = (await db.execute(select(Dataset).where(Dataset.id == dataset_id))).scalar_one()
         
         run.status = final_state["pipeline_status"]
+        run.errors = final_state.get("errors", [])
         run.completed_at = datetime.now(UTC)
         run.results_json = {"consultation": final_state.get("consultation_report")}
         
         if final_state.get("profile_report"):
             dataset.profile_json = final_state["profile_report"]
+        if final_state.get("preprocessing_audit"):
+            prep_audit = final_state["preprocessing_audit"].copy()
+            prep_audit.pop("preprocessor_obj", None)
+            dataset.preprocessing_json = prep_audit
         if final_state.get("leakage_report"):
             dataset.leakage_json = final_state["leakage_report"]
         if final_state.get("consultation_report"):
@@ -62,7 +67,9 @@ async def execute_consultation_pipeline(run_id: str, project_id: str, dataset_id
             db.add(RunEvent(run_id=run_id, event_type=event["type"], payload_json=event.get("payload")))
             
         if run.status == "failed":
-            db.add(RunEvent(run_id=run_id, event_type="PIPELINE_FAILED", payload_json={"errors": final_state["errors"]}))
+            db.add(RunEvent(run_id=run_id, event_type="PIPELINE_FAILED", payload_json={"errors": final_state.get("errors", [])}))
+        elif run.status == "partial_success":
+            db.add(RunEvent(run_id=run_id, event_type="PIPELINE_PARTIAL_SUCCESS", payload_json={"errors": final_state.get("errors", [])}))
         else:
             db.add(RunEvent(run_id=run_id, event_type="PIPELINE_COMPLETED"))
             
@@ -105,6 +112,7 @@ async def start_consultation(project_id: str, req: ConsultRequest, background_ta
         project_id=project_id,
         dataset_id=req.dataset_id,
         dataset_path=dataset.file_path,
+        dataset_hash=dataset.dataset_hash,
         target_column=req.target_column,
         db=db
     )
@@ -136,6 +144,28 @@ async def get_consultation(run_id: str, db: AsyncSession = Depends(get_db)):
         
     dataset = (await db.execute(select(Dataset).where(Dataset.id == run.dataset_id))).scalar_one()
     return dataset.consultation_json or {}
+
+@router.get("/{run_id}/preprocessing-audit")
+async def get_preprocessing_audit(run_id: str, db: AsyncSession = Depends(get_db)):
+    result = await db.execute(select(PipelineRun).where(PipelineRun.id == run_id))
+    run = result.scalar_one_or_none()
+    
+    if not run or not run.dataset_id:
+        raise HTTPException(status_code=404, detail="Run not found")
+        
+    dataset = (await db.execute(select(Dataset).where(Dataset.id == run.dataset_id))).scalar_one()
+    return dataset.preprocessing_json or {}
+
+@router.get("/{run_id}/events")
+async def get_run_events(run_id: str, db: AsyncSession = Depends(get_db)):
+    result = await db.execute(select(PipelineRun).where(PipelineRun.id == run_id))
+    run = result.scalar_one_or_none()
+    
+    if not run:
+        raise HTTPException(status_code=404, detail="Run not found")
+        
+    events = await db.execute(select(RunEvent).where(RunEvent.run_id == run_id).order_by(RunEvent.timestamp.asc()))
+    return [{"event_type": e.event_type, "payload": e.payload_json, "timestamp": e.timestamp.isoformat()} for e in events.scalars().all()]
 
 @router.get("/{run_id}/leaderboard")
 async def get_leaderboard(run_id: str, db: AsyncSession = Depends(get_db)):
@@ -192,3 +222,35 @@ async def get_feature_importance(run_id: str, db: AsyncSession = Depends(get_db)
     dataset = (await db.execute(select(Dataset).where(Dataset.id == run.dataset_id))).scalar_one()
     expl = dataset.explainability_json or {}
     return expl.get("global_importance", [])
+
+@router.get("/{run_id}/run-manifest")
+async def get_run_manifest(run_id: str, db: AsyncSession = Depends(get_db)):
+    result = await db.execute(select(PipelineRun).where(PipelineRun.id == run_id))
+    run = result.scalar_one_or_none()
+    
+    if not run or not run.dataset_id:
+        raise HTTPException(status_code=404, detail="Run not found")
+        
+    dataset = (await db.execute(select(Dataset).where(Dataset.id == run.dataset_id))).scalar_one()
+    
+    best_model_json = dataset.best_model_json or {}
+    
+    return {
+        "run_id": run.id,
+        "project_id": run.project_id,
+        "dataset_id": run.dataset_id,
+        "dataset_hash": dataset.dataset_hash,
+        "status": run.status,
+        "started_at": run.started_at.isoformat() if run.started_at else None,
+        "completed_at": run.completed_at.isoformat() if run.completed_at else None,
+        "target_column": run.config_json.get("target_column") if run.config_json else None,
+        "random_seed": 42,
+        "best_model_name": best_model_json.get("model_name"),
+        "best_threshold": best_model_json.get("best_threshold"),
+        "f1_at_default": best_model_json.get("f1_at_default"),
+        "f1_at_best_threshold": best_model_json.get("f1_at_best_threshold"),
+        "fold_metrics": best_model_json.get("fold_metrics"),
+        "hyperparameters": best_model_json.get("hyperparameters"),
+        "model_artifact_path": best_model_json.get("registry_path"),
+        "preprocessor_artifact_path": f"{best_model_json.get('registry_path')}/preprocessor.joblib" if best_model_json.get("registry_path") else None
+    }

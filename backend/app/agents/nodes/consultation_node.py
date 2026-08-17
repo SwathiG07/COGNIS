@@ -28,7 +28,6 @@ async def consultation_node(state: CognisState) -> CognisState:
                 "type": "CONSULTATION_COMPLETED",
                 "payload": {"health_score": consultation.get("health_score")}
             })
-            state["pipeline_status"] = "completed" # For Phase 3, pipeline ends here
             
     except Exception as e:
         state["errors"].append(str(e))

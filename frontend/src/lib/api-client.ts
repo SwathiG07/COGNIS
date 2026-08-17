@@ -10,6 +10,42 @@ export class APIError extends Error {
   }
 }
 
+export interface RunEventPayload {
+  task_type?: string;
+  audit_log?: any[];
+  [key: string]: any;
+}
+
+export interface RunEvent {
+  event_type: string;
+  payload: RunEventPayload | null;
+  timestamp: string;
+}
+
+export interface FoldMetric {
+  f1: number;
+  accuracy?: number;
+  rmse?: number;
+}
+
+export interface ModelResult {
+  model_name: string;
+  metrics: { f1?: number; accuracy?: number; rmse?: number; [key: string]: any };
+  training_time_seconds: number;
+  best_threshold: number;
+  f1_at_default?: number;
+  f1_at_best_threshold?: number;
+  fold_metrics?: FoldMetric[];
+}
+
+export interface TransformationAudit {
+  original_rows: number;
+  processed_rows: number;
+  original_cols: number;
+  processed_cols: number;
+  audit_log: any[];
+}
+
 const BASE_URL = "http://localhost:8000/api/v1";
 
 async function fetchWithTimeout(resource: string, options: RequestInit & { timeout?: number } = {}) {

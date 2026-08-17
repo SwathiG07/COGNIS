@@ -23,6 +23,11 @@ class ModelResult(BaseModel):
     metrics: ModelMetrics
     training_time_seconds: float
     rank: Optional[int] = None
+    best_threshold: Optional[float] = 0.5
+    f1_at_default: Optional[float] = None
+    f1_at_best_threshold: Optional[float] = None
+    fold_metrics: Optional[list[Dict[str, float]]] = None
+    hyperparameters: Optional[Dict[str, Any]] = None
     status: str = "success"  # success, failed
     error_message: Optional[str] = None
     registry_path: Optional[str] = None
@@ -37,3 +42,13 @@ class ModelRegistryMetadata(BaseModel):
     metrics: Dict[str, float]
     version: str
     timestamp: str
+    best_threshold: Optional[float] = 0.5
+    training_schema: Optional[Dict[str, str]] = None
+    dataset_hash: Optional[str] = None
+    random_seed: int = 42
+    hyperparameters: Optional[Dict[str, Any]] = None
+    fold_metrics: Optional[list[Dict[str, float]]] = None
+    f1_at_default: Optional[float] = None
+    f1_at_best_threshold: Optional[float] = None
+    model_artifact_path: Optional[str] = None
+    preprocessor_artifact_path: Optional[str] = None

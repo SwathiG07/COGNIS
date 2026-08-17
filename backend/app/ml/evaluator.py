@@ -7,6 +7,22 @@ from app.ml.schemas import ModelMetrics
 
 class Evaluator:
     @staticmethod
+    def check_class_imbalance(y, threshold: float = 0.6) -> tuple[bool, float]:
+        """Returns (is_imbalanced, ratio) for classification targets."""
+        import pandas as pd
+        if not isinstance(y, pd.Series):
+            y = pd.Series(y)
+            
+        counts = y.value_counts()
+        if len(counts) == 0:
+            return False, 1.0
+            
+        min_count = counts.min()
+        max_count = counts.max()
+        ratio = min_count / max_count if max_count > 0 else 1.0
+        return (ratio < threshold), ratio
+
+    @staticmethod
     def evaluate_classification(y_true, y_pred, y_prob=None, is_binary=True) -> ModelMetrics:
         metrics = ModelMetrics()
         metrics.accuracy = accuracy_score(y_true, y_pred)

@@ -1,8 +1,13 @@
-export function Skeleton({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
+import { cn } from "@/lib/utils"
+
+function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
-      className={`animate-pulse rounded-md bg-zinc-800/50 ${className}`}
+      data-slot="skeleton"
+      className={cn("animate-pulse rounded-md bg-muted", className)}
       {...props}
     />
-  );
+  )
 }
+
+export { Skeleton }

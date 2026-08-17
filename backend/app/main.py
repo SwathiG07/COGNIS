@@ -42,9 +42,10 @@ async def health_check():
     return {"status": "ok"}
 
 # We will include routers here
-from app.api import projects, datasets, pipelines, stream
+from app.api import projects, datasets, pipelines, stream, inference
 app.include_router(projects.router, prefix="/api/v1/projects")
 app.include_router(datasets.router, prefix="/api/v1")
 app.include_router(pipelines.router, prefix="/api/v1/pipelines")
 app.include_router(stream.router, prefix="/api/v1/pipelines")
+app.include_router(inference.router, prefix="/api/v1/inference")
 

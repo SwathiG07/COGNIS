@@ -34,7 +34,7 @@ async def stream_pipeline_events(run_id: str, db: AsyncSession = Depends(get_db)
                 yield f"data: {data}\n\n"
                 
                 # Close stream if terminal event reached
-                if event.event_type in ["PIPELINE_COMPLETED", "PIPELINE_FAILED"]:
+                if event.event_type in ["PIPELINE_COMPLETED", "PIPELINE_FAILED", "PIPELINE_PARTIAL_SUCCESS"]:
                     return
                     
             await asyncio.sleep(1) # Poll every second to prevent DB overload
