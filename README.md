@@ -1,81 +1,298 @@
-# Cognis 🧠 - Autonomous AI Data Scientist
+# Cognis 🧠
+### Autonomous AI Data Scientist
 
-Cognis is an advanced, autonomous AI-driven platform that acts as your personal Principal Data Scientist. It takes raw CSV datasets and automatically profiles, cleans, engineers features, trains models, evaluates metrics, and provides executive-level business insights—all orchestrated by an intelligent multi-agent AI system.
+Cognis is an autonomous data-science orchestration platform that bridges the gap between raw datasets and executive intelligence. By combining traditional machine learning (XGBoost, LightGBM) with generative AI (Google Gemini), it automates the end-to-end data lifecycle: from profiling and leakage detection to hyperparameter tuning and SHAP-based explainability, finally synthesizing the results into a strategic business report.
 
-![Cognis Dashboard](frontend/screenshot_realistic.png)
+![Python](https://img.shields.io/badge/Python-3.12+-blue?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.111+-009688?logo=fastapi&logoColor=white)
+![Next.js](https://img.shields.io/badge/Next.js-15-black?logo=next.js&logoColor=white)
+![LangGraph](https://img.shields.io/badge/LangGraph-0.1+-orange?logo=langchain&logoColor=white)
+![Gemini](https://img.shields.io/badge/Google_Gemini-API-4285F4?logo=google&logoColor=white)
+![SHAP](https://img.shields.io/badge/Explainability-SHAP-purple)
+![SQLite](https://img.shields.io/badge/Database-SQLite-003B57?logo=sqlite&logoColor=white)
 
-## 🚀 Key Features
+---
 
-*   **Autonomous Pipeline:** Upload a dataset and let the AI handle the entire machine learning lifecycle from data ingestion to executive reporting.
-*   **Intelligent Data Profiling:** Automatically detects data types, missing values, class imbalance, and cardinality.
-*   **Leakage Detection:** Advanced statistical checks to identify and prevent target leakage before model training.
-*   **Automated Feature Engineering:** Generates domain-specific features, handles missing values, applies scaling, and encodes categorical variables.
-*   **Model Leaderboard:** Trains multiple models (XGBoost, LightGBM, Random Forest, Logistic Regression) and ranks them to select the best performer.
-*   **Explainability (SHAP):** Generates global feature importance and positive/negative predictive drivers to explain *how* the model makes decisions.
-*   **Executive Strategy Report:** Uses Gemini LLM to synthesize complex ML metrics into a business-friendly strategic report, highlighting ROI, risks, and actionable takeaways.
+## The Problem
+The traditional machine learning workflow is heavily fragmented and manual. 
+A data scientist typically inspects a raw CSV, runs pandas profiling to find quality issues, writes bespoke preprocessing scripts to handle missing values and encoding, trains competing models (e.g., LightGBM vs. XGBoost), evaluates them across folds, runs SHAP to explain the predictions, and finally spends hours translating the mathematical metrics into a PowerPoint for stakeholders.
 
-## 🏗️ Architecture
+Cognis orchestrates this entire workflow asynchronously through a single system, ensuring that data is modeled mathematically while insights are presented strategically.
 
-Cognis uses a modern, decoupled architecture with a Python/FastAPI backend and a React/Next.js frontend. The core AI orchestration is built on **LangGraph**.
+---
 
-### The Multi-Agent Workflow
-The backend utilizes LangGraph to create a state machine that routes data through specialized AI "nodes". Each node acts as an expert in a specific domain:
-1.  **Profiler Node:** Analyzes the raw dataset shape, types, and distributions.
-2.  **Leakage Node:** Checks for highly correlated features that might cause target leakage.
-3.  **Consultation Node (AI Manager):** Uses Gemini to review the profile and leakage reports, generating a strategic plan.
-4.  **Preprocessing & Feature Engineering Nodes:** Cleans data and generates new predictive features.
-5.  **Training Node:** Trains baseline models.
-6.  **Optimized Training Node:** Hyperparameter tunes the winning model architecture.
-7.  **Evaluation Node:** Calculates rigorous metrics (F1, AUC, Accuracy) across cross-validation folds.
-8.  **Explainer Node:** Uses SHAP to extract feature importance drivers.
-9.  **Executive Summary Node:** Synthesizes the entire pipeline into a final text report using Gemini.
+## What is Cognis?
 
-## 💻 Technology Stack
+**Traditional Workflow:** Human manually inspects dataset → writes preprocessing code → trains models → compares metrics → creates SHAP analysis → writes report.
 
-### Backend
-*   **Language:** Python 3.12+
-*   **Web Framework:** FastAPI (Async API design)
-*   **Database:** SQLite with SQLAlchemy (Asyncio)
-*   **AI/Orchestration:** LangGraph, LangChain, Google Gemini API (`langchain-google-genai`)
-*   **Machine Learning:** Scikit-Learn, LightGBM, XGBoost, Polars, Pandas
-*   **Explainability:** SHAP
-*   **Package Management:** `uv`
+**Cognis Workflow:**
+1. **User:** Uploads dataset via UI.
+2. **Cognis Orchestration Layer:** LangGraph coordinates specialized analysis and training nodes.
+3. **Machine Learning Experiments:** Automated preprocessing, feature engineering, and model training.
+4. **Explainability:** SHAP generates global feature importance.
+5. **AI-Generated Interpretation:** Gemini synthesizes the technical findings.
+6. **Results Dashboard:** User views real-time progress and final strategic insights.
 
-### Frontend
-*   **Framework:** Next.js 15 (React 19)
-*   **Styling:** Tailwind CSS + Vanilla CSS (`globals.css`)
-*   **Components:** shadcn/ui, Radix UI primitives, Lucide Icons
-*   **Data Fetching:** TanStack Query (React Query)
-*   **Charts:** Recharts
+---
 
-## 🛠️ Getting Started
+## Architecture
+
+```mermaid
+graph TD
+    UI[Next.js 15 / React Frontend]
+    API[FastAPI Backend]
+    LG[LangGraph Orchestration Layer]
+    DB[(SQLite / SQLAlchemy)]
+    SSE[SSE Event Stream]
+    
+    UI -- REST API + SSE --> API
+    API -- Triggers --> LG
+    API -- Saves State --> DB
+    LG -- Persists Intermediate Results --> DB
+    DB -- Streams Updates --> SSE
+    SSE -- Real-time Updates --> UI
+
+    subgraph LangGraph Nodes
+        P[Profiler] --> L[Leakage Detection]
+        L --> C[AI Consultation]
+        C --> PRE[Preprocessing]
+        PRE --> FE[Feature Engineering]
+        FE --> T[Training]
+        T --> OT[Optimized Training]
+        OT --> EV[Evaluation]
+        EV --> SH[SHAP Explainability]
+        SH --> ES[Executive Summary]
+    end
+    
+    subgraph ML / AI Layer
+        ML_TRAD[Scikit-learn / LightGBM / XGBoost]
+        ML_EXP[SHAP]
+        LLM[Google Gemini API]
+    end
+
+    LG -.-> ML_TRAD
+    LG -.-> ML_EXP
+    LG -.-> LLM
+```
+
+---
+
+## Orchestration Layer
+
+Cognis relies on **LangGraph** rather than monolithic scripts or simple linear pipelines. LangGraph was chosen because it provides:
+- **Shared pipeline state:** A single Pydantic schema passed between nodes.
+- **Node-based execution:** Clean separation of responsibilities.
+- **Persistence of intermediate results:** Easy debugging and UI integration.
+- **Real-time progress reporting:** Each node transition emits an event for the frontend.
+
+### Node Breakdown
+
+| Node | Purpose | Input | Output | Technology |
+|---|---|---|---|---|
+| **Profiler** | Analyzes schema, missing values, and distributions | Raw Dataset | Dataset profile JSON | pandas, numpy |
+| **Leakage** | Detects highly correlated features that artificially inflate performance | Profile & Dataset | Leakage risk warnings | pandas, scipy |
+| **Consultation** | Uses LLM to assess data health before training | Leakage & Profile | Strategic preprocessing plan | Gemini API |
+| **Preprocessing** | Handles imputation, scaling, and categorical encoding | Raw Dataset & Target | Cleaned Data & `CognisPreprocessor` | scikit-learn |
+| **Feature Engineering** | Generates polynomial, interaction, and temporal features | Cleaned Data | Enhanced Dataset | pandas |
+| **Training** | Trains baseline models to evaluate architecture fit | Enhanced Dataset | Baseline metrics | LightGBM, XGBoost, Sklearn |
+| **Optimized Training** | Performs hyperparameter tuning on the winning baseline | Winning Architecture | Optimized model object | LightGBM, XGBoost, Sklearn |
+| **Evaluation** | Calculates rigorous CV metrics (F1, AUC, Accuracy, Recall) | Optimized Model | Final metrics | scikit-learn |
+| **Explainability** | Generates SHAP values for the winning model | Model & Test Data | Global feature importance | SHAP |
+| **Executive Summary** | Translates metrics and SHAP into a business report | All previous JSONs | Final Executive Report | Gemini API |
+
+---
+
+## Data Flow & Pipeline
+
+1. **Profiling & Quality Diagnosis:** Calculates memory footprint, class imbalance, cardinality, and missingness.
+2. **Leakage Detection:** Computes correlations against the target to warn if a feature perfectly predicts the outcome (e.g., `account_closed_date` for a churn model).
+3. **AI Consultation:** Gemini analyzes the profile and leakage reports to formulate a human-readable assessment.
+4. **Preprocessing:** Automatically imputes numerical missing values (median), encodes categoricals (one-hot or ordinal), and scales features (StandardScaler).
+5. **Feature Engineering:** Creates interaction terms (multiplication) between high-variance numerical features.
+6. **Model Comparison:** Trains Logistic Regression, Random Forest, LightGBM, and XGBoost baselines.
+7. **Winner Selection:** Selects the best baseline based on F1-score (classification) or R2 (regression).
+8. **Explainability:** Calculates global SHAP drivers.
+9. **Executive Intelligence:** Gemini writes the final business strategy.
+
+---
+
+## Experimentation & Model Selection
+
+Cognis implements a rigorous, automated tournament to select the best model:
+
+1. **Train/Test Split:** Stratified splitting ensures class balance.
+2. **Baselines:** The system trains `LogisticRegression`, `RandomForestClassifier`, `LGBMClassifier`, and `XGBClassifier`.
+3. **Comparison:** Models are ranked by primary metric (F1 for classification).
+4. **Optimization:** The winning model undergoes targeted hyperparameter tuning.
+
+*Why these models?*
+- **LightGBM:** Exceptionally fast gradient boosting, handles categorical features natively, strong performance on tabular data.
+- **XGBoost:** Extremely robust gradient boosting baseline, industry standard for non-linear tabular modeling.
+
+---
+
+## Explainability (SHAP)
+
+Machine learning models shouldn't be black boxes. Cognis integrates **SHAP** (SHapley Additive exPlanations) to explain predictions mathematically.
+
+**Flow:** Model prediction → SHAP values → Global feature importance.
+
+The system extracts:
+- **Top Positive Drivers:** Features pushing predictions towards the positive class (e.g., Churn = True).
+- **Top Negative Drivers:** Features pushing predictions towards the negative class.
+
+---
+
+## Traditional ML vs. Generative AI (Gemini)
+
+Cognis clearly separates predictive modeling from generative intelligence. **Gemini does not make predictions.**
+
+**Traditional ML (Scikit-learn, XGBoost, LightGBM):**
+- Learns mathematical patterns.
+- Produces rigorous metrics (AUC, F1, ROC).
+- Generates exact SHAP values.
+
+**Generative AI (Google Gemini via `langchain-google-genai`):**
+- Interprets the Profiler's statistical outputs.
+- Flags logical risks in the Leakage report.
+- Translates SHAP drivers and cross-validation metrics into an Executive Summary.
+
+---
+
+## Real-Time Execution (SSE)
+
+Cognis provides deep observability into the asynchronous ML pipeline using **Server-Sent Events (SSE)**.
+
+Instead of a generic loading spinner, the FastAPI backend streams LangGraph state transitions directly to the Next.js frontend in real-time.
+
+**Recruiter/User Experience:**
+* Profiler → *Running...* → *Completed*
+* Leakage Detection → *Running...* → *Completed*
+* Training → *Running...*
+
+This architecture was chosen over WebSockets because pipeline updates are strictly unidirectional (server-to-client), making SSE lighter and easier to implement over standard HTTP.
+
+---
+
+## API Architecture
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `POST` | `/api/datasets/upload` | Uploads raw CSV and initializes project. |
+| `POST` | `/api/pipelines/start` | Triggers the asynchronous LangGraph orchestration. |
+| `GET` | `/api/stream/pipelines/{run_id}` | SSE endpoint streaming real-time LangGraph state updates. |
+| `GET` | `/api/pipelines/{run_id}` | Returns core pipeline status and configuration. |
+| `GET` | `/api/pipelines/{run_id}/consultation` | Returns Gemini's initial data health assessment. |
+| `GET` | `/api/pipelines/{run_id}/leaderboard` | Returns ranked baseline model metrics and training times. |
+| `GET` | `/api/pipelines/{run_id}/explanations` | Returns SHAP global importance data. |
+| `GET` | `/api/pipelines/{run_id}/executive-summary`| Returns Gemini's final synthesized business report. |
+
+---
+
+## Database & State Management
+
+Cognis uses **SQLite** with **SQLAlchemy (Async)** for local persistence.
+- `projects`: High-level workspaces.
+- `datasets`: Stores file paths, row/col counts, and the massive JSON dumps of intermediate artifacts (`profile_json`, `leakage_json`, `executive_summary_json`).
+- `pipeline_runs`: Tracks execution status (`pending`, `running`, `completed`, `partial_success`).
+- `run_events`: Append-only event log used to drive the SSE stream.
+
+---
+
+## Technology Stack
+
+| Layer | Technology | Why |
+|---|---|---|
+| **Frontend** | Next.js 15, React 19, Tailwind CSS | Server components, modern styling, and fast rendering. |
+| **Backend** | FastAPI, Python 3.12 | Async-first, high performance, automatic OpenAPI documentation. |
+| **Orchestration** | LangGraph | Graph-based state machine perfect for multi-agent ML workflows. |
+| **Database** | SQLite, SQLAlchemy Async | Zero-setup local persistence with strict ORM schemas. |
+| **LLM** | Google Gemini | Fast, large-context reasoning for translating math to strategy. |
+| **Machine Learning** | LightGBM, XGBoost, Scikit-learn | Industry standards for tabular data modeling. |
+| **Explainability** | SHAP | Game-theoretic approach to feature importance. |
+| **Visualization** | Recharts, shadcn/ui | Beautiful, accessible, and responsive charting. |
+
+---
+
+## What Makes Cognis Different?
+
+1. **AI Orchestration, not just LLM wrappers:** Gemini is strictly scoped to translation and strategy; traditional ML handles the actual predictive math.
+2. **Real-time Observable Pipeline:** The SSE architecture proves that long-running ML tasks can be presented with modern UX.
+3. **Automated Leakage Detection:** Implements proactive checks that prevent the most common trap in junior data science projects (target leakage).
+4. **Explainable Selection:** Does not just pick a model; it runs SHAP to explain *why* the model makes decisions.
+5. **Executive Translation:** The final output is an executive strategy report, bridging the gap between engineers and stakeholders.
+
+---
+
+## Limitations
+
+To be completely transparent, the current implementation has strict constraints:
+- **Supported Datasets:** CSV only. Max tested size ~50MB (due to local synchronous ML training blocking the event loop in certain nodes).
+- **Task Types:** Currently optimized exclusively for **Binary Classification**. Regression is scaffolded but not fully supported in the UI.
+- **Explainability:** Only supports Global Feature Importance. Local/row-level SHAP explanations are not persisted to the DB to save space.
+- **Deployment:** SQLite restricts horizontal scaling. It is built as a single-tenant local application.
+- **Security:** No authentication or multi-user isolation is implemented.
+
+---
+
+## V2 Roadmap
+
+### V1 / Current
+- [x] LangGraph Pipeline Orchestration
+- [x] XGBoost & LightGBM Training
+- [x] SHAP Global Feature Importance
+- [x] Gemini-powered Executive Summary
+- [x] Real-time SSE UI
+
+### V2 / Planned
+- [ ] Multiclass Classification & Regression Support
+- [ ] Local SHAP Explanations (Row-level insights)
+- [ ] Celery/Redis integration for true background workers (unblocking the FastAPI event loop)
+- [ ] PostgreSQL migration for multi-tenant support
+
+---
+
+## How to Run
 
 ### Prerequisites
-*   Node.js (v18+)
-*   Python (v3.12+)
-*   A Google Gemini API Key
+- Node.js (v18+)
+- Python (v3.12+)
+- [uv](https://github.com/astral-sh/uv) (Python package manager)
 
-### Backend Setup
-1. Navigate to the backend directory: `cd backend`
-2. Set up the virtual environment: `uv venv`
-3. Activate the virtual environment: `.\.venv\Scripts\activate` (Windows) or `source .venv/bin/activate` (Mac/Linux)
-4. Install dependencies: `uv pip install -r pyproject.toml`
-5. Set your Gemini API key: Create a `.env` file and add `GOOGLE_API_KEY=your_key_here`
-6. Run the server: `uvicorn app.main:app --reload --port 8000`
+### 1. Environment Variables
+Create a `.env` file in the `backend/` directory:
+```env
+GOOGLE_API_KEY=your_gemini_api_key_here
+DB_PATH=sqlite+aiosqlite:///data/cognis.db
+```
+*⚠️ NEVER commit your `.env` file!*
 
-### Frontend Setup
-1. Navigate to the frontend directory: `cd frontend`
-2. Install dependencies: `npm install`
-3. Run the development server: `npm run dev`
-4. Open your browser and navigate to `http://localhost:3000`
+### 2. Backend Setup (Windows)
+```powershell
+cd backend
+uv venv
+.\.venv\Scripts\activate
+uv pip install -r pyproject.toml
+uvicorn app.main:app --reload --port 8000
+```
+*(For Linux/macOS, use `source .venv/bin/activate`)*
 
-## 📊 Usage
-1. Open the web interface.
-2. Click **New Analysis**.
-3. Upload a CSV dataset (e.g., Titanic survival dataset, customer churn).
-4. Specify the target column you want to predict.
-5. Watch the real-time event stream as the autonomous agents process the data.
-6. Explore the results dashboard (Overview, Explainability, Executive Report).
+### 3. Frontend Setup
+```powershell
+cd frontend
+npm install
+npm run dev
+```
 
-## 🔒 License
-This project is proprietary and confidential.
+Open your browser to `http://localhost:3000`.
+
+---
+
+## Interview Talking Points
+
+*If you are interviewing me about Cognis, ask me about:*
+- How I handled **asynchronous pipeline execution** and mitigated event-loop blocking during ML training.
+- Why **LangGraph state management** was superior to standard linear pipelines for this use case.
+- The **SSE architecture** and how the frontend recovers from connection drops.
+- How I designed the **frontend/backend contract** for the complex, nested JSON artifacts.
+- The graceful degradation of the pipeline (e.g., using `partial_success` if the LLM API rate-limits, ensuring the trained ML model is still saved).
